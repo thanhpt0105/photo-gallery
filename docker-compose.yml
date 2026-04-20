@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   immich-server:
     container_name: immich_server
@@ -15,6 +13,9 @@ services:
     depends_on:
       - redis
       - database
+    networks:
+      - photo-gallery-network
+      - media-network
     restart: unless-stopped
 
   immich-machine-learning:
@@ -26,11 +27,15 @@ services:
       - model-cache:/cache
     env_file:
       - .env
+    networks:
+      - photo-gallery-network
     restart: unless-stopped
 
   redis:
     container_name: immich_redis
     image: redis:7-alpine
+    networks:
+      - photo-gallery-network
     restart: unless-stopped
 
   database:
@@ -43,7 +48,16 @@ services:
       POSTGRES_INITDB_ARGS: "--data-checksums"
     volumes:
       - ${DB_DATA_LOCATION}:/var/lib/postgresql/data
+    networks:
+      - photo-gallery-network
     restart: unless-stopped
 
 volumes:
   model-cache:
+
+networks:
+  photo-gallery-network:
+    driver: bridge
+  media-network:
+    external: true
+    name: media-network
